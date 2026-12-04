@@ -30,7 +30,7 @@ const productSchema = new mongoose.Schema(
 
     category: {
       type: String,
-      enum: ["flower", "gift"],
+      enum: ["flower", "bouquet", "gift"],
       required: true,
     },
 
@@ -70,6 +70,10 @@ const productSchema = new mongoose.Schema(
     isActive: {
       type: Boolean,
       default: true,
+    },
+    isDeleted: {
+      type: Boolean,
+      default: false,
     },
   },
   { timestamps: true }

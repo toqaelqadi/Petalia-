@@ -3,28 +3,13 @@ import { createHash } from "node:crypto";
 import mongoose from "mongoose";
 
 import { connectDB } from "./configs/db.js";
-import { Clients } from "./modules/pos/clients/clients.model.js";
 import { DeliveryAreas } from "./modules/pos/deliveryAreas/deliveryAreas.model.js";
-import { Orders } from "./modules/pos/orders/orders.model.js";
 import { Products } from "./modules/pos/products/products.model.js";
 
 const counts = {
-  clients: { created: 0, reused: 0 },
   products: { created: 0, reused: 0 },
   deliveryareas: { created: 0, reused: 0 },
-  orders: { created: 0, reused: 0 },
 };
-
-const clientSeeds = [
-  { name: "Layla Hassan", email: "layla.hassan.seed@example.com", phone: "+20 100 555 0101" },
-  { name: "Omar Nabil", email: "omar.nabil.seed@example.com", phone: "+20 100 555 0102" },
-  { name: "Mariam Fawzy", email: "mariam.fawzy.seed@example.com", phone: "+20 100 555 0103" },
-  { name: "Youssef Adel", email: "youssef.adel.seed@example.com", phone: "+20 100 555 0104" },
-  { name: "Nour El Din", email: "nour.eldin.seed@example.com", phone: "+20 100 555 0105" },
-  { name: "Salma Mostafa", email: "salma.mostafa.seed@example.com", phone: "+20 100 555 0106" },
-  { name: "Karim Samir", email: "karim.samir.seed@example.com", phone: "+20 100 555 0107" },
-  { name: "Farah Tarek", email: "farah.tarek.seed@example.com", phone: "+20 100 555 0108" },
-];
 
 const productSeeds = [
   {
@@ -145,89 +130,6 @@ const deliveryAreaSeeds = [
   { name: "New Cairo", deliveryFee: 90, estimatedDeliveryTime: "75-120 minutes" },
 ];
 
-const orderSeeds = [
-  {
-    orderNumber: "PT-SEED-2026-001",
-    clientIndex: 0,
-    deliveryAreaIndex: 0,
-    shippingAddress: "12 El Thawra Street, Heliopolis, Cairo",
-    status: "delivered",
-    items: [{ productIndex: 0, quantity: 1 }, { productIndex: 6, quantity: 1 }],
-  },
-  {
-    orderNumber: "PT-SEED-2026-002",
-    clientIndex: 1,
-    deliveryAreaIndex: 1,
-    shippingAddress: "8 Road 9, Maadi, Cairo",
-    status: "delivered",
-    items: [{ productIndex: 1, quantity: 1 }],
-  },
-  {
-    orderNumber: "PT-SEED-2026-003",
-    clientIndex: 2,
-    deliveryAreaIndex: 2,
-    shippingAddress: "21 Brazil Street, Zamalek, Cairo",
-    status: "delivered",
-    items: [{ productIndex: 2, quantity: 2 }, { productIndex: 10, quantity: 1 }],
-  },
-  {
-    orderNumber: "PT-SEED-2026-004",
-    clientIndex: 3,
-    deliveryAreaIndex: 3,
-    shippingAddress: "15 Abbas El Akkad Street, Nasr City, Cairo",
-    status: "confirmed",
-    items: [{ productIndex: 3, quantity: 1 }, { productIndex: 8, quantity: 1 }],
-  },
-  {
-    orderNumber: "PT-SEED-2026-005",
-    clientIndex: 4,
-    deliveryAreaIndex: 4,
-    shippingAddress: "6 North 90 Street, New Cairo",
-    status: "pending",
-    items: [{ productIndex: 5, quantity: 1 }, { productIndex: 11, quantity: 1 }],
-  },
-  {
-    orderNumber: "PT-SEED-2026-006",
-    clientIndex: 5,
-    deliveryAreaIndex: 0,
-    shippingAddress: "31 El Hegaz Street, Heliopolis, Cairo",
-    status: "shipped",
-    items: [{ productIndex: 0, quantity: 2 }],
-  },
-  {
-    orderNumber: "PT-SEED-2026-007",
-    clientIndex: 6,
-    deliveryAreaIndex: 2,
-    shippingAddress: "4 Mohamed Mazhar Street, Zamalek, Cairo",
-    status: "delivered",
-    items: [{ productIndex: 7, quantity: 1 }, { productIndex: 9, quantity: 1 }],
-  },
-  {
-    orderNumber: "PT-SEED-2026-008",
-    clientIndex: 7,
-    deliveryAreaIndex: 1,
-    shippingAddress: "19 Street 233, Degla, Maadi, Cairo",
-    status: "pending",
-    items: [{ productIndex: 4, quantity: 1 }, { productIndex: 10, quantity: 2 }],
-  },
-  {
-    orderNumber: "PT-SEED-2026-009",
-    clientIndex: 0,
-    deliveryAreaIndex: 3,
-    shippingAddress: "3 Makram Ebeid Street, Nasr City, Cairo",
-    status: "cancelled",
-    items: [{ productIndex: 6, quantity: 2 }, { productIndex: 10, quantity: 1 }],
-  },
-  {
-    orderNumber: "PT-SEED-2026-010",
-    clientIndex: 3,
-    deliveryAreaIndex: 4,
-    shippingAddress: "28 South 90 Street, New Cairo",
-    status: "confirmed",
-    items: [{ productIndex: 1, quantity: 1 }, { productIndex: 9, quantity: 1 }],
-  },
-];
-
 function stableObjectId(collection, identity) {
   const hex = createHash("sha256")
     .update(`petalia-seed:${collection}:${identity}`)
@@ -263,13 +165,6 @@ async function createOrReuse(Model, collection, identity, identityFilter, values
 }
 
 async function seedRecords() {
-  const clients = [];
-  for (const client of clientSeeds) {
-    clients.push(
-      await createOrReuse(Clients, "clients", client.email, { email: client.email }, client)
-    );
-  }
-
   const products = [];
   for (const product of productSeeds) {
     products.push(
@@ -294,38 +189,7 @@ async function seedRecords() {
     );
   }
 
-  for (const order of orderSeeds) {
-    const client = clients[order.clientIndex];
-    const deliveryArea = deliveryAreas[order.deliveryAreaIndex];
-    const items = order.items.map(({ productIndex, quantity }) => {
-      const product = products[productIndex];
-      return {
-        product: product._id,
-        name: product.name,
-        quantity,
-        unitPrice: product.price,
-      };
-    });
-    const deliveryFee = deliveryArea.deliveryFee;
-    const itemsTotal = items.reduce((sum, item) => sum + item.quantity * item.unitPrice, 0);
 
-    await createOrReuse(
-      Orders,
-      "orders",
-      order.orderNumber,
-      { orderNumber: order.orderNumber },
-      {
-        orderNumber: order.orderNumber,
-        client: client._id,
-        deliveryArea: deliveryArea._id,
-        items,
-        deliveryFee,
-        total: Number((itemsTotal + deliveryFee).toFixed(2)),
-        status: order.status,
-        shippingAddress: order.shippingAddress,
-      }
-    );
-  }
 }
 
 async function main() {

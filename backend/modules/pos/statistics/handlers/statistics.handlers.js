@@ -32,6 +32,7 @@ export async function getDashboardOverview(req, res) {
       },
     ]),
     Products.aggregate([
+      { $match: { isDeleted: { $ne: true } } },
       {
         $group: {
           _id: null,

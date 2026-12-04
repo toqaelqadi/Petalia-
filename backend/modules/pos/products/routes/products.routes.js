@@ -5,6 +5,7 @@ import { getInventory, updateProductStock } from "../handlers/inventory.handlers
 import {
   createProduct,
   deleteProduct,
+  getAdminProducts,
   getProductById,
   getProducts,
   updateProduct,
@@ -76,6 +77,27 @@ routes.get("/inventory", UserAuth, asyncHandler(getInventory));
  *         $ref: '#/components/responses/InternalServerError'
  */
 routes.patch("/:id/stock", UserAuth, asyncHandler(updateProductStock));
+
+/**
+ * @swagger
+ * /api/products/admin:
+ *   get:
+ *     operationId: getAdminProducts
+ *     summary: Get active and inactive products for dashboard management
+ *     tags: [Products]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       '200':
+ *         description: Non-deleted products retrieved.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/ProductListResponse'
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
+ */
+routes.get("/admin", UserAuth, asyncHandler(getAdminProducts));
 
 /**
  * @swagger

@@ -81,12 +81,17 @@ export function errorHandler(error, req, res, next) {
   } else if (Number(error.code) === 11000) {
     statusCode = 409;
     message = "A record with the provided unique value already exists";
-  } else if (
-    error.name === "ValidationError" ||
-    error.name === "CastError"
-  ) {
+  } else if (error.name === "ValidationError") {
     statusCode = 400;
-    message = "Request validation failed";
+    const validationMessages = Object.values(error.errors || {})
+      .map((validationError) => validationError.message)
+      .filter(Boolean);
+    message = validationMessages.length
+      ? validationMessages.join("; ")
+      : "Request validation failed";
+  } else if (error.name === "CastError") {
+    statusCode = 400;
+    message = `Invalid value for ${error.path || "request field"}`;
   }
 
   sendResponse(res, statusCode, false, message);

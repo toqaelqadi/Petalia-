@@ -10,7 +10,7 @@ function getStockStatus(stock) {
 }
 
 export async function getInventory(req, res) {
-  const products = await Products.find()
+  const products = await Products.find({ isDeleted: { $ne: true } })
     .select("name category stock price isActive")
     .sort({ name: 1 });
 
@@ -28,8 +28,8 @@ export async function updateProductStock(req, res) {
     return sendResponse(res, 400, false, "Stock must be a non-negative integer");
   }
 
-  const product = await Products.findByIdAndUpdate(
-    req.params.id,
+  const product = await Products.findOneAndUpdate(
+    { _id: req.params.id, isDeleted: { $ne: true } },
     { stock },
     { new: true, runValidators: true }
   );

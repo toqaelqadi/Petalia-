@@ -4,6 +4,7 @@ import { UserAuth } from "../../../../middleware/UserAuth.js";
 import {
   createDeliveryArea,
   deleteDeliveryArea,
+  getAdminDeliveryAreas,
   getDeliveryAreas,
   updateDeliveryArea,
 } from "../handlers/deliveryAreas.handlers.js";
@@ -28,6 +29,27 @@ const routes = Router();
  *         $ref: '#/components/responses/InternalServerError'
  */
 routes.get("/", asyncHandler(getDeliveryAreas));
+
+/**
+ * @swagger
+ * /api/delivery-areas/admin:
+ *   get:
+ *     operationId: getAdminDeliveryAreas
+ *     summary: Get active and inactive delivery areas for dashboard management
+ *     tags: [Delivery Areas]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       '200':
+ *         description: Non-deleted delivery areas retrieved.
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DeliveryAreaListResponse'
+ *       '401':
+ *         $ref: '#/components/responses/Unauthorized'
+ */
+routes.get("/admin", UserAuth, asyncHandler(getAdminDeliveryAreas));
 
 /**
  * @swagger

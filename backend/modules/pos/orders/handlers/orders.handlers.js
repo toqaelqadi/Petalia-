@@ -73,7 +73,11 @@ export async function createOrder(req, res) {
     return sendResponse(res, 403, false, "Blocked clients cannot place orders");
   }
 
-  const area = await DeliveryAreas.findOne({ _id: deliveryArea, isActive: true });
+  const area = await DeliveryAreas.findOne({
+    _id: deliveryArea,
+    isActive: true,
+    isDeleted: { $ne: true },
+  });
   if (!area) {
     return sendResponse(res, 400, false, "Delivery area is unavailable");
   }
@@ -86,7 +90,12 @@ export async function createOrder(req, res) {
 
     for (const item of items) {
       const product = await Products.findOneAndUpdate(
-        { _id: item.product, isActive: true, stock: { $gte: item.quantity } },
+        {
+          _id: item.product,
+          isActive: true,
+          isDeleted: { $ne: true },
+          stock: { $gte: item.quantity },
+        },
         { $inc: { stock: -item.quantity } },
         { new: true }
       );

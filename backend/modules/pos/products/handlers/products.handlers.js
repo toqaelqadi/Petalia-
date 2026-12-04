@@ -5,12 +5,23 @@ import { validateData } from "../../../../utils/validateData.js";
 const productFields = ["name", "description", "category", "art", "tint", "price", "stock", "images", "isActive"];
 
 export async function getProducts(req, res) {
-  const products = await Products.find().sort({ createdAt: -1 });
+  const products = await Products.find({ isDeleted: { $ne: true }, isActive: true })
+    .sort({ createdAt: -1 });
+  sendResponse(res, 200, true, "", products);
+}
+
+export async function getAdminProducts(req, res) {
+  const products = await Products.find({ isDeleted: { $ne: true } })
+    .sort({ createdAt: -1 });
   sendResponse(res, 200, true, "", products);
 }
 
 export async function getProductById(req, res) {
-  const product = await Products.findById(req.params.id);
+  const product = await Products.findOne({
+    _id: req.params.id,
+    isDeleted: { $ne: true },
+    isActive: true,
+  });
   if (!product) {
     return sendResponse(res, 404, false, "Product not found");
   }
@@ -28,8 +39,8 @@ export async function createProduct(req, res) {
 }
 
 export async function updateProduct(req, res) {
-  const product = await Products.findByIdAndUpdate(
-    req.params.id,
+  const product = await Products.findOneAndUpdate(
+    { _id: req.params.id, isDeleted: { $ne: true } },
     { $set: pickFields(req.body, productFields) },
     { new: true, runValidators: true }
   );
@@ -40,7 +51,11 @@ export async function updateProduct(req, res) {
 }
 
 export async function deleteProduct(req, res) {
-  const product = await Products.findByIdAndDelete(req.params.id);
+  const product = await Products.findOneAndUpdate(
+    { _id: req.params.id, isDeleted: { $ne: true } },
+    { $set: { isDeleted: true, isActive: false } },
+    { new: true, runValidators: true }
+  );
   if (!product) {
     return sendResponse(res, 404, false, "Product not found");
   }
